@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pénzügyi Definíciók — Tanulókártyák</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,200..900,0..100,0..1;1,9..144,200..900,0..100,0..1&family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────────
+   PÉNZÜGYI DEFINÍCIÓK — EDITORIAL FINANCE
+   ───────────────────────────────────────────── */
+
+:root {
+  --paper: #efe8d8;
+  --paper-dark: #e3dac4;
+  --paper-shadow: #c9bea0;
+  --ink: #1a1410;
+  --ink-soft: #3a2f25;
+  --ink-mute: #756a58;
+  --rule: #c4b896;
+  --accent: #7a1e1e;      /* oxblood */
+  --accent-soft: #a14545;
+  --gold: #9a7b3e;
+  --gold-soft: #c4a14a;
+  --known: #2f5a3a;
+  --learning: #8a5a1a;
+  --shadow-card: 0 30px 60px -20px rgba(26,20,16,.35), 0 10px 25px -10px rgba(26,20,16,.25);
+  --shadow-card-lift: 0 50px 90px -25px rgba(26,20,16,.45), 0 20px 40px -15px rgba(26,20,16,.30);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: 'Geist', system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "ss01", "cv11";
+}
+
+/* Paper grain texture */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(122,30,30,.04) 0, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(154,123,62,.05) 0, transparent 50%);
+  mix-blend-mode: multiply;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: .35;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .06 0 0 0 .25 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: multiply;
+}
+
+/* ─── Layout ─── */
+.app {
+  position: relative;
+  z-index: 3;
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 40px) clamp(20px, 5vw, 64px);
+}
+
+/* ─── Header / Masthead ─── */
+.masthead {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 18px;
+  margin-bottom: clamp(20px, 4vh, 40px);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 24px;
+}
+
+.masthead .left {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  line-height: 1.6;
+}
+.masthead .left .date { color: var(--ink-soft); }
+.masthead .left .vol  { color: var(--accent); font-weight: 500; }
+
+.title {
+  text-align: center;
+  font-family: 'Fraunces', serif;
+  font-variation-settings: "SOFT" 0, "WONK" 1, "opsz" 144;
+  font-weight: 500;
+  font-size: clamp(28px, 4.4vw, 52px);
+  line-height: .95;
+  letter-spacing: -.02em;
+  color: var(--ink);
+  font-style: italic;
+}
+.title em { font-style: normal; color: var(--accent); }
+.title .sub {
+  display: block;
+  margin-top: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  font-style: normal;
+  font-weight: 400;
+}
+
+.masthead .right {
+  text-align: right;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  line-height: 1.6;
+}
+.masthead .right .stat { color: var(--ink-soft); }
+.masthead .right .stat b { color: var(--accent); font-weight: 500; }
+
+/* ─── Filter bar ─── */
+.filterbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 6px;
+  margin-bottom: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--rule);
+  align-items: center;
+}
+.filterbar .label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin-right: 8px;
+}
+.chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: .05em;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px solid var(--rule);
+  padding: 5px 11px;
+  cursor: pointer;
+  border-radius: 999px;
+  transition: all .18s ease;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.chip:hover { background: var(--paper-dark); border-color: var(--ink-mute); }
+.chip.active {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.chip.accent.active { background: var(--accent); border-color: var(--accent); }
+.divider-v { width: 1px; height: 18px; background: var(--rule); margin: 0 6px; }
+
+/* ─── Stage / Card ─── */
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  min-height: 0;
+}
+
+.card-wrap {
+  width: 100%;
+  max-width: 720px;
+  aspect-ratio: 5 / 3;
+  perspective: 1800px;
+  position: relative;
+}
+
+.card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform .7s cubic-bezier(.2, .8, .2, 1);
+  cursor: pointer;
+  will-change: transform;
+}
+.card.flipped { transform: rotateY(180deg); }
+
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: linear-gradient(170deg, #fbf6e9 0%, #f1e9d3 100%);
+  border-radius: 4px;
+  box-shadow: var(--shadow-card);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: clamp(24px, 4vw, 44px) clamp(28px, 5vw, 56px);
+  overflow: hidden;
+  transition: box-shadow .3s ease;
+}
+.card:hover .face { box-shadow: var(--shadow-card-lift); }
+
+.face::before {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  pointer-events: none;
+  opacity: .5;
+}
+.face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(122,30,30,.05), transparent 40%),
+    radial-gradient(circle at 0% 100%, rgba(154,123,62,.06), transparent 50%);
+}
+
+.face.back { transform: rotateY(180deg); }
+
+.face-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  position: relative;
+  z-index: 2;
+}
+.face-head .badge {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.face-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+  text-align: center;
+}
+
+.term {
+  font-family: 'Geist', sans-serif;
+  font-weight: 600;
+  font-size: clamp(28px, 4.8vw, 52px);
+  line-height: 1.08;
+  letter-spacing: -.025em;
+  color: var(--ink);
+}
+.term .glyph {
+  display: block;
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(40px, 6vw, 80px);
+  color: var(--accent);
+  opacity: .25;
+  margin-bottom: -10px;
+  line-height: 1;
+}
+
+.definition {
+  font-family: 'Geist', sans-serif;
+  font-size: clamp(17px, 1.85vw, 21px);
+  line-height: 1.62;
+  color: var(--ink-soft);
+  text-align: left;
+  font-weight: 400;
+  letter-spacing: -.005em;
+  max-width: 58ch;
+  margin: 0 auto;
+}
+.definition strong {
+  font-weight: 600;
+  color: var(--ink);
+  background: linear-gradient(180deg, transparent 62%, rgba(154,123,62,.22) 62%, rgba(154,123,62,.22) 92%, transparent 92%);
+  padding: 0 1px;
+  border-radius: 1px;
+}
+.definition sub {
+  font-feature-settings: "subs";
+  font-size: .72em;
+  vertical-align: baseline;
+  position: relative;
+  top: .35em;
+  margin-left: 1px;
+}
+
+.face-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  position: relative;
+  z-index: 2;
+}
+.face-foot .hint { display: flex; align-items: center; gap: 10px; }
+.kbd {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  padding: 3px 7px;
+  border: 1px solid var(--rule);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  color: var(--ink-soft);
+  background: var(--paper);
+  letter-spacing: .05em;
+}
+
+.status-stamp {
+  position: absolute;
+  top: 28px;
+  right: 28px;
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: 4px 14px;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  transform: rotate(-8deg);
+  opacity: 0;
+  transition: opacity .25s ease;
+  z-index: 3;
+  pointer-events: none;
+}
+.status-stamp.show { opacity: .85; }
+.status-stamp.known    { color: var(--known); }
+.status-stamp.learning { color: var(--learning); }
+
+/* ─── Controls ─── */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 720px;
+}
+
+.nav-btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px solid var(--rule);
+  padding: 12px 18px;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all .18s ease;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.nav-btn:hover { background: var(--paper-dark); border-color: var(--ink-soft); color: var(--ink); }
+.nav-btn:active { transform: translateY(1px); }
+.nav-btn .arrow { font-size: 14px; }
+
+.mark-row {
+  display: flex;
+  gap: 10px;
+}
+.mark-btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: 12px 16px;
+  cursor: pointer;
+  border-radius: 2px;
+  border: 1px solid currentColor;
+  background: transparent;
+  font-weight: 500;
+  transition: all .18s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.mark-btn.known    { color: var(--known); }
+.mark-btn.learning { color: var(--learning); }
+.mark-btn:hover.known    { background: var(--known); color: var(--paper); }
+.mark-btn:hover.learning { background: var(--learning); color: var(--paper); }
+
+/* ─── Footer / Progress ─── */
+.foot {
+  margin-top: clamp(28px, 5vh, 48px);
+  border-top: 1px solid var(--rule);
+  padding-top: 18px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 18px;
+}
+
+.progress {
+  height: 3px;
+  background: var(--paper-dark);
+  border-radius: 0;
+  overflow: hidden;
+  position: relative;
+}
+.progress .bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: var(--ink);
+  transition: width .4s cubic-bezier(.2,.8,.2,1);
+}
+.progress .bar.known {
+  position: absolute;
+  background: var(--known);
+}
+
+.counter {
+  font-family: 'Geist', sans-serif;
+  font-weight: 600;
+  font-size: 20px;
+  letter-spacing: -.02em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.counter .total { color: var(--ink-mute); font-weight: 400; }
+.counter .sep { color: var(--rule); margin: 0 6px; font-style: italic; font-weight: 300; }
+
+.legend {
+  display: flex;
+  gap: 18px;
+  justify-content: flex-end;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend .dot { width: 8px; height: 8px; border-radius: 50%; }
+.legend .dot.known    { background: var(--known); }
+.legend .dot.learning { background: var(--learning); }
+
+/* ─── Mini-thumb strip ─── */
+.strip {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  justify-content: center;
+}
+.strip .cell {
+  width: 14px;
+  height: 6px;
+  background: var(--paper-dark);
+  border-radius: 1px;
+  cursor: pointer;
+  transition: all .15s ease;
+}
+.strip .cell:hover { transform: scaleY(1.4); }
+.strip .cell.current {
+  background: var(--accent);
+  transform: scaleY(1.6);
+}
+.strip .cell.known    { background: var(--known); }
+.strip .cell.learning { background: var(--learning); }
+
+/* ─── Empty state ─── */
+.empty {
+  text-align: center;
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  color: var(--ink-mute);
+  padding: 80px 20px;
+}
+
+/* ─── Animations ─── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-in { animation: fadeIn .5s cubic-bezier(.2,.8,.2,1) both; }
+
+.card-wrap.swap-in   { animation: fadeIn .35s ease both; }
+.card-wrap.swap-out  { animation: fadeOut .2s ease both; }
+@keyframes fadeOut {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-6px); }
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 720px) {
+  .masthead { grid-template-columns: 1fr; text-align: center; gap: 8px; }
+  .masthead .left, .masthead .right { text-align: center; }
+  .card-wrap { aspect-ratio: 4 / 5; }
+  .foot { grid-template-columns: 1fr; text-align: center; }
+  .legend { justify-content: center; }
+  .face-foot .hint { display: none; }
+  .controls { gap: 8px; }
+  .nav-btn, .mark-btn { padding: 10px 12px; font-size: 10px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="masthead fade-in">
+    <div class="left">
+      <div class="vol">Vol. I · Editio prima</div>
+      <div class="date" id="today"></div>
+    </div>
+    <h1 class="title"><em>Pénzügyi</em> Definíciók
+      <span class="sub">Tanulókártyák · Kovács Gábor</span>
+    </h1>
+    <div class="right">
+      <div class="stat">Összesen: <b id="totalCount">0</b></div>
+      <div class="stat">Tudom: <b id="knownCount" style="color:var(--known)">0</b></div>
+    </div>
+  </header>
+
+  <main>
+    <nav class="filterbar fade-in" id="filterbar"></nav>
+
+    <section class="stage">
+      <div class="card-wrap" id="cardWrap">
+        <div class="card" id="card">
+          <div class="face front">
+            <div class="face-head">
+              <span class="badge" id="frontSource"></span>
+              <span id="frontMeta"></span>
+            </div>
+            <div class="face-body">
+              <div class="term">
+                <span class="glyph">§</span>
+                <span id="frontTerm">—</span>
+              </div>
+            </div>
+            <div class="face-foot">
+              <span class="hint">Forgatás <span class="kbd">Space</span></span>
+              <span id="frontPosition">—</span>
+            </div>
+            <div class="status-stamp" id="frontStamp">Tudom</div>
+          </div>
+          <div class="face back">
+            <div class="face-head">
+              <span class="badge" id="backTerm"></span>
+              <span id="backMeta"></span>
+            </div>
+            <div class="face-body">
+              <p class="definition" id="backDef">—</p>
+            </div>
+            <div class="face-foot">
+              <span class="hint">Vissza <span class="kbd">Space</span></span>
+              <span id="backPosition">—</span>
+            </div>
+            <div class="status-stamp" id="backStamp">Tudom</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="nav-btn" id="prevBtn"><span class="arrow">←</span> Előző</button>
+        <div class="mark-row">
+          <button class="mark-btn learning" id="learnBtn">Tanulom <span class="kbd">2</span></button>
+          <button class="mark-btn known"    id="knowBtn">Tudom <span class="kbd">1</span></button>
+        </div>
+        <button class="nav-btn" id="nextBtn">Következő <span class="arrow">→</span></button>
+      </div>
+    </section>
+
+    <div class="strip" id="strip"></div>
+  </main>
+
+  <footer class="foot">
+    <div class="legend">
+      <span><span class="dot known"></span> Tudom</span>
+      <span><span class="dot learning"></span> Tanulom</span>
+    </div>
+    <div class="counter">
+      <span id="curIdx">1</span>
+      <span class="sep">/</span>
+      <span class="total" id="totIdx">53</span>
+    </div>
+    <div class="progress" title="Haladás">
+      <div class="bar known" id="progKnown"></div>
+      <div class="bar" id="progAll"></div>
+    </div>
+  </footer>
+
+</div>
+
+<script src="data.js"></script>
+<script>
+// ─────────── State ───────────
+const STORAGE = "penzugyi_flashcards_v1";
+let state = {
+  source: "all",          // all | tervezes | szolgaltatasok
+  chapter: "all",
+  order: "sequential",    // sequential | shuffle
+  showDefFirst: false,
+  index: 0,
+  marks: {},              // term -> "known" | "learning"
+};
+
+function save() {
+  try { localStorage.setItem(STORAGE, JSON.stringify(state)); } catch(e) {}
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE);
+    if (raw) Object.assign(state, JSON.parse(raw));
+  } catch(e) {}
+}
+load();
+
+// ─────────── Derived data ───────────
+function getDeck() {
+  let deck = CARDS.filter(c => state.source === "all" || c.source === state.source);
+  if (state.chapter !== "all") deck = deck.filter(c => c.chapter === state.chapter && (state.source === "all" || c.source === state.source));
+  if (state.order === "shuffle") {
+    // deterministic shuffle by seed = source+chapter
+    const seed = (state.source + state.chapter).split("").reduce((a,c)=>a+c.charCodeAt(0),0);
+    deck = [...deck].map((v,i)=>({v,k:(Math.sin(seed+i*97)+1)*5}))
+                    .sort((a,b)=>a.k-b.k).map(o=>o.v);
+  }
+  return deck;
+}
+
+function availableChapters() {
+  const filtered = CARDS.filter(c => state.source === "all" || c.source === state.source);
+  const seen = new Set();
+  return filtered.filter(c => { if(seen.has(c.chapter)) return false; seen.add(c.chapter); return true; })
+                 .map(c => c.chapter);
+}
+
+// ─────────── DOM ───────────
+const $ = sel => document.querySelector(sel);
+const card = $("#card");
+const wrap = $("#cardWrap");
+const frontTerm = $("#frontTerm");
+const frontSource = $("#frontSource");
+const frontMeta = $("#frontMeta");
+const frontPosition = $("#frontPosition");
+const frontStamp = $("#frontStamp");
+const backTerm = $("#backTerm");
+const backMeta = $("#backMeta");
+const backDef = $("#backDef");
+const backPosition = $("#backPosition");
+const backStamp = $("#backStamp");
+const totalCountEl = $("#totalCount");
+const knownCountEl = $("#knownCount");
+const todayEl = $("#today");
+const curIdxEl = $("#curIdx");
+const totIdxEl = $("#totIdx");
+const progAll = $("#progAll");
+const progKnown = $("#progKnown");
+const stripEl = $("#strip");
+const filterbar = $("#filterbar");
+
+// ─────────── Date ───────────
+todayEl.textContent = new Date().toLocaleDateString("hu-HU", {
+  year: "numeric", month: "long", day: "numeric"
+});
+
+// ─────────── Render filter bar ───────────
+function renderFilters() {
+  filterbar.innerHTML = "";
+  const lab1 = document.createElement("span");
+  lab1.className = "label"; lab1.textContent = "Forrás";
+  filterbar.appendChild(lab1);
+
+  ["all","tervezes","szolgaltatasok"].forEach(s => {
+    const b = document.createElement("button");
+    b.className = "chip" + (state.source === s ? " active accent" : "");
+    b.textContent = s === "all" ? "Mindkettő" : (SOURCE_LABELS[s] || s);
+    b.onclick = () => { state.source = s; state.chapter = "all"; state.index = 0; save(); render(); };
+    filterbar.appendChild(b);
+  });
+
+  filterbar.appendChild(div());
+
+  const lab2 = document.createElement("span");
+  lab2.className = "label"; lab2.textContent = "Fejezet";
+  filterbar.appendChild(lab2);
+
+  const all = document.createElement("button");
+  all.className = "chip" + (state.chapter === "all" ? " active" : "");
+  all.textContent = "Összes";
+  all.onclick = () => { state.chapter = "all"; state.index = 0; save(); render(); };
+  filterbar.appendChild(all);
+
+  availableChapters().forEach(ch => {
+    const b = document.createElement("button");
+    b.className = "chip" + (state.chapter === ch ? " active" : "");
+    b.textContent = ch;
+    b.onclick = () => { state.chapter = ch; state.index = 0; save(); render(); };
+    filterbar.appendChild(b);
+  });
+
+  filterbar.appendChild(div());
+
+  const lab3 = document.createElement("span");
+  lab3.className = "label"; lab3.textContent = "Sorrend";
+  filterbar.appendChild(lab3);
+
+  [["sequential","Sorrendben"],["shuffle","Keverve"]].forEach(([k,v]) => {
+    const b = document.createElement("button");
+    b.className = "chip" + (state.order === k ? " active" : "");
+    b.textContent = v;
+    b.onclick = () => { state.order = k; state.index = 0; save(); render(); };
+    filterbar.appendChild(b);
+  });
+
+  filterbar.appendChild(div());
+
+  const sideBtn = document.createElement("button");
+  sideBtn.className = "chip" + (state.showDefFirst ? " active" : "");
+  sideBtn.textContent = state.showDefFirst ? "Definíció elöl" : "Fogalom elöl";
+  sideBtn.onclick = () => { state.showDefFirst = !state.showDefFirst; save(); render(); };
+  filterbar.appendChild(sideBtn);
+}
+function div() { const d = document.createElement("span"); d.className = "divider-v"; return d; }
+
+// ─────────── Render card ───────────
+function render() {
+  renderFilters();
+  const deck = getDeck();
+  totalCountEl.textContent = CARDS.length;
+  knownCountEl.textContent = Object.values(state.marks).filter(v => v === "known").length;
+
+  if (deck.length === 0) {
+    wrap.innerHTML = '<div class="empty">Nincs találat erre a szűrésre.</div>';
+    return;
+  }
+  if (state.index >= deck.length) state.index = 0;
+  if (state.index < 0) state.index = deck.length - 1;
+
+  const c = deck[state.index];
+  // Force back to front each time we move
+  card.classList.remove("flipped");
+
+  // Setup front/back content depending on showDefFirst
+  const pos = `№ ${String(state.index+1).padStart(2,"0")} / ${String(deck.length).padStart(2,"0")}`;
+  const meta = `${c.chapter} · old. ${c.page}`;
+  const front = document.querySelector(".face.front .face-body");
+  const back  = document.querySelector(".face.back  .face-body");
+
+  document.getElementById("frontSource").textContent = SOURCE_LABELS[c.source];
+  document.getElementById("frontMeta").textContent = meta;
+  document.getElementById("backMeta").textContent = meta;
+  document.getElementById("frontPosition").textContent = pos;
+  document.getElementById("backPosition").textContent = pos;
+
+  if (!state.showDefFirst) {
+    front.innerHTML = `<div class="term"><span class="glyph">§</span><span id="frontTerm">${escapeHtml(c.term)}</span></div>`;
+    back.innerHTML  = `<p class="definition" id="backDef">${c.def}</p>`;
+    document.getElementById("backTerm").textContent = c.term;
+  } else {
+    front.innerHTML = `<p class="definition" id="frontDef">${c.def}</p>`;
+    back.innerHTML  = `<div class="term"><span class="glyph">§</span><span id="backTermDisplay">${escapeHtml(c.term)}</span></div>`;
+    document.getElementById("backTerm").textContent = SOURCE_LABELS[c.source];
+  }
+
+  // Stamps
+  const status = state.marks[c.term];
+  [frontStamp, backStamp].forEach(el => {
+    el.classList.remove("show","known","learning");
+    if (status) {
+      el.classList.add("show", status);
+      el.textContent = status === "known" ? "Tudom" : "Tanulom";
+    }
+  });
+
+  // Counter + progress
+  curIdxEl.textContent = state.index + 1;
+  totIdxEl.textContent = deck.length;
+  progAll.style.width = (((state.index + 1) / deck.length) * 100) + "%";
+  const knownInDeck = deck.filter(x => state.marks[x.term] === "known").length;
+  progKnown.style.width = ((knownInDeck / deck.length) * 100) + "%";
+  progKnown.style.opacity = ".5";
+
+  // Strip
+  renderStrip(deck);
+
+  // Subtle reveal
+  wrap.classList.remove("swap-in");
+  void wrap.offsetWidth;
+  wrap.classList.add("swap-in");
+}
+
+function renderStrip(deck) {
+  stripEl.innerHTML = "";
+  deck.forEach((c, i) => {
+    const cell = document.createElement("button");
+    cell.className = "cell";
+    if (i === state.index) cell.classList.add("current");
+    const m = state.marks[c.term];
+    if (m === "known")    cell.classList.add("known");
+    if (m === "learning") cell.classList.add("learning");
+    cell.title = `${i+1}. ${c.term}`;
+    cell.onclick = () => { state.index = i; save(); render(); };
+    stripEl.appendChild(cell);
+  });
+}
+
+function escapeHtml(s) { return s.replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+
+// ─────────── Actions ───────────
+function next() { state.index++; save(); render(); }
+function prev() { state.index--; save(); render(); }
+function flip() { card.classList.toggle("flipped"); }
+function mark(kind) {
+  const deck = getDeck();
+  const c = deck[state.index];
+  if (!c) return;
+  if (state.marks[c.term] === kind) delete state.marks[c.term];
+  else state.marks[c.term] = kind;
+  save();
+  render();
+  // Auto-advance on "known"
+  if (kind === "known" && state.marks[c.term] === "known") {
+    setTimeout(() => { next(); }, 280);
+  }
+}
+
+document.getElementById("prevBtn").onclick = prev;
+document.getElementById("nextBtn").onclick = next;
+document.getElementById("knowBtn").onclick = () => mark("known");
+document.getElementById("learnBtn").onclick = () => mark("learning");
+card.onclick = flip;
+
+// Keyboard
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT") return;
+  switch (e.key) {
+    case " ": e.preventDefault(); flip(); break;
+    case "ArrowRight": case "j": next(); break;
+    case "ArrowLeft":  case "k": prev(); break;
+    case "1": mark("known"); break;
+    case "2": mark("learning"); break;
+    case "s": state.order = state.order === "shuffle" ? "sequential" : "shuffle"; state.index = 0; save(); render(); break;
+  }
+});
+
+render();
+</script>
+</body>
+</html>
